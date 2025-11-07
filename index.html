@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Library Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Personal Library Manager</h1>
+            <p class="subtitle">Track your books, authors, and reading progress</p>
+        </header>
+
+        <section class="controls">
+            <button id="addBookBtn" class="btn btn-primary">+ Add New Book</button>
+
+            <div class="search-filter-container">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search by title or author...">
+                </div>
+
+                <div class="filters">
+                    <select id="statusFilter" class="filter-select">
+                        <option value="all">All Status</option>
+                        <option value="not-started">Not Started</option>
+                        <option value="reading">Reading</option>
+                        <option value="completed">Completed</option>
+                    </select>
+
+                    <select id="authorFilter" class="filter-select">
+                        <option value="all">All Authors</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalBooks">0</div>
+                <div class="stat-label">Total Books</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="readingBooks">0</div>
+                <div class="stat-label">Currently Reading</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedBooks">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </section>
+
+        <!-- Book Form Modal -->
+        <div id="bookFormModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="formTitle">Add New Book</h2>
+                    <span class="close">&times;</span>
+                </div>
+                <form id="bookForm">
+                    <div class="form-group">
+                        <label for="bookTitle">Title *</label>
+                        <input type="text" id="bookTitle" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookAuthor">Author *</label>
+                        <input type="text" id="bookAuthor" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookPages">Total Pages</label>
+                        <input type="number" id="bookPages" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currentPage">Current Page</label>
+                        <input type="number" id="currentPage" min="0" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookStatus">Reading Status *</label>
+                        <select id="bookStatus" required>
+                            <option value="not-started">Not Started</option>
+                            <option value="reading">Reading</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookGenre">Genre</label>
+                        <input type="text" id="bookGenre" placeholder="e.g., Fiction, Science, Biography">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookNotes">Notes</label>
+                        <textarea id="bookNotes" rows="3" placeholder="Your thoughts about this book..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">Add Book</button>
+                        <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Books Display -->
+        <section id="booksContainer" class="books-grid">
+            <!-- Books will be dynamically inserted here -->
+        </section>
+
+        <div id="emptyState" class="empty-state">
+            <div class="empty-icon">📖</div>
+            <h3>Your library is empty</h3>
+            <p>Start building your personal library by adding your first book!</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
