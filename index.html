@@ -3,14 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A production-grade personal library management application for tracking books, authors, and reading progress">
+    <meta name="theme-color" content="#4a90e2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Library Manager">
+
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
     <title>Personal Library Manager</title>
-    <link rel="stylesheet" href="styles.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Preload critical resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 </head>
 <body>
     <div class="container">
         <header>
             <h1>📚 Personal Library Manager</h1>
             <p class="subtitle">Track your books, authors, and reading progress</p>
+            <div class="header-actions">
+                <button id="themeToggle" class="btn-icon" aria-label="Toggle theme">
+                    <span class="theme-icon">🌓</span>
+                </button>
+            </div>
         </header>
 
         <section class="controls">
@@ -18,25 +41,34 @@
 
             <div class="search-filter-container">
                 <div class="search-box">
-                    <input type="text" id="searchInput" placeholder="Search by title or author...">
+                    <input type="text" id="searchInput" placeholder="Search by title or author..." aria-label="Search books">
                 </div>
 
                 <div class="filters">
-                    <select id="statusFilter" class="filter-select">
+                    <select id="statusFilter" class="filter-select" aria-label="Filter by status">
                         <option value="all">All Status</option>
                         <option value="not-started">Not Started</option>
                         <option value="reading">Reading</option>
                         <option value="completed">Completed</option>
                     </select>
 
-                    <select id="authorFilter" class="filter-select">
+                    <select id="authorFilter" class="filter-select" aria-label="Filter by author">
                         <option value="all">All Authors</option>
                     </select>
                 </div>
             </div>
+
+            <div class="toolbar">
+                <button id="importBtn" class="btn btn-secondary" aria-label="Import books">
+                    📥 Import
+                </button>
+                <button id="exportBtn" class="btn btn-secondary" aria-label="Export books">
+                    📤 Export
+                </button>
+            </div>
         </section>
 
-        <section class="stats">
+        <section class="stats" role="region" aria-label="Library statistics">
             <div class="stat-card">
                 <div class="stat-number" id="totalBooks">0</div>
                 <div class="stat-label">Total Books</div>
@@ -52,26 +84,26 @@
         </section>
 
         <!-- Book Form Modal -->
-        <div id="bookFormModal" class="modal">
+        <div id="bookFormModal" class="modal" role="dialog" aria-labelledby="formTitle" aria-modal="true">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 id="formTitle">Add New Book</h2>
-                    <span class="close">&times;</span>
+                    <button class="close" id="close-btn" aria-label="Close modal">&times;</button>
                 </div>
                 <form id="bookForm">
                     <div class="form-group">
                         <label for="bookTitle">Title *</label>
-                        <input type="text" id="bookTitle" required>
+                        <input type="text" id="bookTitle" required maxlength="200" aria-required="true">
                     </div>
 
                     <div class="form-group">
                         <label for="bookAuthor">Author *</label>
-                        <input type="text" id="bookAuthor" required>
+                        <input type="text" id="bookAuthor" required maxlength="200" aria-required="true">
                     </div>
 
                     <div class="form-group">
                         <label for="bookPages">Total Pages</label>
-                        <input type="number" id="bookPages" min="1">
+                        <input type="number" id="bookPages" min="1" max="100000">
                     </div>
 
                     <div class="form-group">
@@ -81,7 +113,7 @@
 
                     <div class="form-group">
                         <label for="bookStatus">Reading Status *</label>
-                        <select id="bookStatus" required>
+                        <select id="bookStatus" required aria-required="true">
                             <option value="not-started">Not Started</option>
                             <option value="reading">Reading</option>
                             <option value="completed">Completed</option>
@@ -90,12 +122,12 @@
 
                     <div class="form-group">
                         <label for="bookGenre">Genre</label>
-                        <input type="text" id="bookGenre" placeholder="e.g., Fiction, Science, Biography">
+                        <input type="text" id="bookGenre" placeholder="e.g., Fiction, Science, Biography" maxlength="100">
                     </div>
 
                     <div class="form-group">
                         <label for="bookNotes">Notes</label>
-                        <textarea id="bookNotes" rows="3" placeholder="Your thoughts about this book..."></textarea>
+                        <textarea id="bookNotes" rows="3" placeholder="Your thoughts about this book..." maxlength="1000"></textarea>
                     </div>
 
                     <div class="form-actions">
@@ -107,17 +139,20 @@
         </div>
 
         <!-- Books Display -->
-        <section id="booksContainer" class="books-grid">
+        <section id="booksContainer" class="books-grid" role="region" aria-label="Book collection">
             <!-- Books will be dynamically inserted here -->
         </section>
 
         <div id="emptyState" class="empty-state">
-            <div class="empty-icon">📖</div>
+            <div class="empty-icon" aria-hidden="true">📖</div>
             <h3>Your library is empty</h3>
             <p>Start building your personal library by adding your first book!</p>
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <!-- Hidden file input for imports -->
+    <input type="file" id="importFileInput" accept=".json" style="display: none;" aria-hidden="true">
+
+    <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
